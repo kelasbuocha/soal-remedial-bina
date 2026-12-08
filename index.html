@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soal Remedial Ulangan Bahasa Indonesia Semester Ganjil</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono untuk Timer -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk Efek Suara Peringatan 10 Detik & Pergantian Soal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Font Awesome untuk Ikon PID yang Jelas -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi tambahan untuk tampilan PID (Papan Interaktif Digital) */
+        body {
+            background: radial-gradient(circle at top right, #1e1b4b, #0f172a 60%, #020617);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none; /* Mencegah seleksi teks tidak sengaja saat disentuh di PID */
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-card-light {
+            background: rgba(255, 255, 255, 0.96);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Animasi Denyut Peringatan 10 Detik */
+        @keyframes urgentPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+            50% {
+                transform: scale(1.04);
+                box-shadow: 0 0 25px 8px rgba(239, 68, 68, 0.5);
+            }
+        }
+
+        .timer-urgent {
+            animation: urgentPulse 1s infinite;
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+            border-color: #fca5a5 !important;
+        }
+
+        /* Transisi Halus Antar Soal */
+        .fade-slide-in {
+            animation: fadeSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Custom Scrollbar untuk Modal Kunci Jawaban */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="text-slate-100 flex flex-col justify-between p-4 md:p-8">
+
+    <!-- ==================== HALAMAN DEPAN (BERANDA / PENGATURAN) ==================== -->
+    <main id="home-screen" class="w-full max-w-5xl mx-auto my-auto fade-slide-in">
+        <div class="glass-panel rounded-3xl p-6 md:p-12 border-t border-indigo-400/30">
+            <!-- Header Badge -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-semibold text-sm md:text-base">
+                    <i class="fa-solid fa-graduation-cap"></i> Kelas VI • Bahasa Indonesia
+                </span>
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-semibold text-sm md:text-base">
+                    <i class="fa-solid fa-tv"></i> Mode Papan Interaktif Digital (PID)
+                </span>
+            </div>
+
+            <!-- Judul Utama Sesuai Permintaan -->
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-tight mb-6">
+                SOAL REMEDIAL ULANGAN BAHASA INDONESIA SEMESTER GANJIL
+            </h1>
+
+            <!-- Kotak Petunjuk Pengerjaan -->
+            <div class="bg-slate-900/70 border border-slate-700/80 rounded-2xl p-5 md:p-7 mb-8">
+                <h2 class="text-lg md:text-xl font-bold text-amber-400 flex items-center gap-2.5 mb-3">
+                    <i class="fa-solid fa-circle-info"></i> Petunjuk Pengerjaan & Tampilan Soal:
+                </h2>
+                <ul class="space-y-2.5 text-slate-200 text-base md:text-lg leading-relaxed">
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-check-circle text-emerald-400 mt-1.5"></i>
+                        <span>Tersedia total <strong class="text-white font-bold">20 Soal Pilihan Ganda</strong> (Bab 1: Anak-Anak yang Mengubah Dunia &amp; Bab 2: Nusantara Berjuta Cerita) sesuai dokumen materi.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-clock text-indigo-400 mt-1.5"></i>
+                        <span>Setiap halaman menampilkan <strong class="text-white font-bold">1 soal</strong> dan akan <strong class="text-amber-300">berpindah secara otomatis</strong> ke soal berikutnya apabila batas waktu yang diatur telah habis.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-bell text-rose-400 mt-1.5"></i>
+                        <span>Terdapat <strong class="text-rose-300 font-bold">bunyi peringatan khusus</strong> saat sisa waktu tinggal <strong class="text-white">10 detik</strong> terakhir pada setiap soal.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="fa-solid fa-hand-pointer text-sky-400 mt-1.5"></i>
+                        <span>Gunakan tombol navigasi di bagian bawah layar (<strong class="text-white">Sebelumnya, Jeda, Selanjutnya</strong>) untuk mengontrol jalannya tampilan soal di layar PID.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Pengaturan Waktu & Jumlah Soal -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+                <!-- Kolom Pengaturan Durasi per Soal -->
+                <div class="lg:col-span-8 bg-slate-800/80 border border-slate-700 rounded-2xl p-5 md:p-6">
+                    <label class="block text-base md:text-lg font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-stopwatch text-indigo-400"></i> Pengaturan Waktu per Soal (Maksimal 3 Menit):
+                    </label>
+                    
+                    <!-- Tombol Preset Cepat -->
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-5">
+                        <button type="button" onclick="selectPresetTime(30, this)" class="preset-btn py-3 px-2 rounded-xl font-bold text-sm md:text-base border border-slate-600 bg-slate-700/70 hover:bg-indigo-600 hover:border-indigo-400 transition cursor-pointer">
+                            30 Detik
+                        </button>
+                        <button type="button" onclick="selectPresetTime(45, this)" class="preset-btn py-3 px-2 rounded-xl font-bold text-sm md:text-base border border-slate-600 bg-slate-700/70 hover:bg-indigo-600 hover:border-indigo-400 transition cursor-pointer">
+                            45 Detik
+                        </button>
+                        <button type="button" onclick="selectPresetTime(60, this)" class="preset-btn py-3 px-2 rounded-xl font-bold text-sm md:text-base border-2 border-indigo-400 bg-indigo-600 text-white shadow-lg transition cursor-pointer">
+                            1 Menit
+                        </button>
+                        <button type="button" onclick="selectPresetTime(90, this)" class="preset-btn py-3 px-2 rounded-xl font-bold text-sm md:text-base border border-slate-600 bg-slate-700/70 hover:bg-indigo-600 hover:border-indigo-400 transition cursor-pointer">
+                            1,5 Menit
+                        </button>
+                        <button type="button" onclick="selectPresetTime(120, this)" class="preset-btn py-3 px-2 rounded-xl font-bold text-sm md:text-base border border-slate-600 bg-slate-700/70 hover:bg-indigo-600 hover:border-indigo-400 transition cursor-pointer">
+                            2 Menit
+                        </button>
+                        <button type="button" onclick="selectPresetTime(180, this)" class="preset-btn py-3 px-2 rounded-xl font-bold text-sm md:text-base border border-slate-600 bg-slate-700/70 hover:bg-indigo-600 hover:border-indigo-400 transition cursor-pointer">
+                            3 Menit
+                        </button>
+                    </div>
+
+                    <!-- Kolom Pengaturan Waktu Manual -->
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-3 border-t border-slate-700/80">
+                        <span class="text-sm md:text-base text-slate-300 font-medium">Atau atur manual:</span>
+                        <div class="flex items-center gap-3">
+                            <div class="flex items-center bg-slate-900 border border-slate-600 rounded-xl px-3 py-2">
+                                <input type="number" id="manual-minutes" min="0" max="3" value="1" oninput="syncManualTime()" class="w-14 bg-transparent text-center font-mono text-xl font-bold text-white focus:outline-none">
+                                <span class="text-slate-400 text-sm font-semibold ml-1">Menit</span>
+                            </div>
+                            <span class="font-bold text-xl text-slate-500">:</span>
+                            <div class="flex items-center bg-slate-900 border border-slate-600 rounded-xl px-3 py-2">
+                                <input type="number" id="manual-seconds" min="0" max="59" value="0" oninput="syncManualTime()" class="w-14 bg-transparent text-center font-mono text-xl font-bold text-white focus:outline-none">
+                                <span class="text-slate-400 text-sm font-semibold ml-1">Detik</span>
+                            </div>
+                        </div>
+                        <span id="time-validation-msg" class="text-xs text-amber-400 font-medium"></span>
+                    </div>
+                </div>
+
+                <!-- Kolom Pilihan Jumlah Soal & Uji Suara -->
+                <div class="lg:col-span-4 bg-slate-800/80 border border-slate-700 rounded-2xl p-5 md:p-6 flex flex-col justify-between">
+                    <div>
+                        <label class="block text-base md:text-lg font-bold text-white mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-list-ol text-emerald-400"></i> Jumlah Soal Ditampilkan:
+                        </label>
+                        <select id="question-count-select" class="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-3 text-white font-bold text-base md:text-lg focus:outline-none focus:border-indigo-400 cursor-pointer">
+                            <option value="20" selected>Semua Soal (20 Soal Lengkap)</option>
+                            <option value="15">15 Soal Pilihan Ganda (No. 1 - 15)</option>
+                            <option value="10">10 Soal Bab 1 (No. 1 - 10)</option>
+                        </select>
+                    </div>
+
+                    <button type="button" onclick="testAlertSound()" class="mt-4 w-full py-3 px-4 rounded-xl bg-slate-700/80 hover:bg-slate-600 border border-slate-500 text-slate-200 font-semibold text-sm md:text-base flex items-center justify-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-volume-high text-amber-400"></i> Tes Bunyi Peringatan 10 Detik
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi Utama (Mulai & Kunci Jawaban) -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                <button type="button" onclick="startQuiz()" class="flex-1 py-4 md:py-5 px-8 rounded-2xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-extrabold text-xl md:text-2xl shadow-xl shadow-indigo-900/50 flex items-center justify-center gap-3 transition transform active:scale-98 cursor-pointer">
+                    <i class="fa-solid fa-play"></i> MULAI TAMPILKAN SOAL
+                </button>
+                
+                <button type="button" onclick="openAnswerKeyModal()" class="py-4 md:py-5 px-7 rounded-2xl bg-amber-500/20 hover:bg-amber-500/30 border-2 border-amber-400/60 text-amber-300 font-bold text-lg md:text-xl flex items-center justify-center gap-3 transition cursor-pointer">
+                    <i class="fa-solid fa-key"></i> Lihat Kunci Jawaban
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== HALAMAN TAMPILAN SOAL (PID DISPLAY) ==================== -->
+    <section id="quiz-screen" class="hidden w-full max-w-6xl mx-auto my-auto flex-col gap-5 fade-slide-in">
+        
+        <!-- Top Bar: Info Soal, Progress Bar, dan Timer Besar -->
+        <div class="glass-panel rounded-2xl p-4 md:px-7 md:py-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <button type="button" onclick="confirmReturnHome()" title="Kembali ke Halaman Depan" class="w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center text-slate-300 hover:text-white transition cursor-pointer">
+                    <i class="fa-solid fa-house text-lg"></i>
+                </button>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span id="question-badge" class="px-3.5 py-1 rounded-lg bg-indigo-600 text-white font-extrabold text-base md:text-lg">
+                            SOAL 1 / 20
+                        </span>
+                        <span id="bab-badge" class="hidden sm:inline-block px-3 py-1 rounded-lg bg-slate-800 border border-slate-600 text-indigo-300 font-semibold text-sm">
+                            Bab 1 – Anak-Anak yang Mengubah Dunia
+                        </span>
+                    </div>
+                    <!-- Progress Bar Soal -->
+                    <div class="w-48 sm:w-72 md:w-96 h-2.5 bg-slate-800 rounded-full overflow-hidden mt-2.5">
+                        <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-300" style="width: 5%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timer Mundur Besar untuk PID -->
+            <div class="flex items-center gap-3">
+                <div id="urgent-label" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-500 text-rose-300 font-bold text-sm md:text-base animate-bounce">
+                    <i class="fa-solid fa-bell"></i> 10 Detik Terakhir!
+                </div>
+                <div id="timer-box" class="px-5 py-2.5 md:px-7 md:py-3 rounded-2xl bg-slate-900 border-2 border-indigo-500/60 flex items-center gap-3 transition-colors">
+                    <i class="fa-solid fa-hourglass-half text-indigo-400 text-xl md:text-2xl"></i>
+                    <span id="timer-display" class="font-mono text-3xl md:text-4xl font-extrabold text-white tracking-wider">
+                        01:00
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Area Konten Soal Utama (Kartu Putih Kontras Tinggi untuk PID) -->
+        <div class="glass-card-light text-slate-900 rounded-3xl p-6 sm:p-8 md:p-12 shadow-2xl relative overflow-hidden">
+            <!-- Overlay saat Dijeda (Pause) -->
+            <div id="pause-overlay" class="hidden absolute inset-0 bg-slate-900/90 backdrop-blur-md z-20 flex-col items-center justify-center text-center p-6">
+                <div class="w-20 h-20 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-amber-400 text-4xl mb-4">
+                    <i class="fa-solid fa-pause"></i>
+                </div>
+                <h3 class="text-3xl md:text-4xl font-extrabold text-white mb-2">WAKTU DIJEDA</h3>
+                <p class="text-slate-300 text-lg md:text-xl mb-6 max-w-md">Tampilan soal sedang dijeda sementara. Tekan tombol di bawah untuk melanjutkan waktu.</p>
+                <button type="button" onclick="togglePause()" class="px-8 py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xl flex items-center gap-3 shadow-lg transition cursor-pointer">
+                    <i class="fa-solid fa-play"></i> LANJUTKAN WAKTU
+                </button>
+            </div>
+
+            <!-- Teks Pertanyaan -->
+            <div id="question-container" class="fade-slide-in">
+                <div class="flex items-start gap-4 md:gap-6 mb-8">
+                    <div id="q-number-circle" class="flex-shrink-0 w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-indigo-600 text-white font-extrabold text-2xl md:text-3xl flex items-center justify-center shadow-md">
+                        1
+                    </div>
+                    <div id="q-text" class="text-2xl sm:text-3xl md:text-[32px] font-bold text-slate-900 leading-snug whitespace-pre-line">
+                        Memuat soal...
+                    </div>
+                </div>
+
+                <!-- Pilihan Jawaban A, B, C, D -->
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+                    <!-- Opsi akan dirender dinamis via JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Bar: Tombol Sebelumnya, Jeda, Selanjutnya (Sesuai Poin 3) -->
+        <div class="glass-panel rounded-2xl p-4 md:px-8 md:py-5 flex flex-wrap items-center justify-between gap-4">
+            <!-- Tombol Sebelumnya -->
+            <button type="button" id="btn-prev" onclick="prevQuestion()" class="flex-1 sm:flex-initial min-w-[160px] py-3.5 px-6 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none border border-slate-600 text-white font-bold text-lg md:text-xl flex items-center justify-center gap-3 transition cursor-pointer">
+                <i class="fa-solid fa-arrow-left"></i> Sebelumnya
+            </button>
+
+            <!-- Tombol Jeda -->
+            <button type="button" id="btn-pause" onclick="togglePause()" class="flex-1 sm:flex-initial min-w-[180px] py-3.5 px-8 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-lg md:text-xl shadow-lg shadow-amber-900/30 flex items-center justify-center gap-3 transition cursor-pointer">
+                <i id="pause-icon" class="fa-solid fa-pause"></i> <span id="pause-text">Jeda</span>
+            </button>
+
+            <!-- Tombol Selanjutnya -->
+            <button type="button" id="btn-next" onclick="nextQuestion()" class="flex-1 sm:flex-initial min-w-[160px] py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-lg md:text-xl shadow-lg shadow-indigo-900/40 flex items-center justify-center gap-3 transition cursor-pointer">
+                <span id="next-text">Selanjutnya</span> <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== HALAMAN SELESAI ==================== -->
+    <section id="finish-screen" class="hidden w-full max-w-4xl mx-auto my-auto fade-slide-in">
+        <div class="glass-panel rounded-3xl p-8 md:p-12 text-center border-t border-emerald-400/30">
+            <div class="w-24 h-24 rounded-full bg-emerald-500/20 border-2 border-emerald-400 text-emerald-400 text-5xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <i class="fa-solid fa-flag-checkered"></i>
+            </div>
+            <h2 class="text-3xl md:text-5xl font-extrabold text-white mb-4">
+                Waktu &amp; Penayangan Soal Selesai!
+            </h2>
+            <p class="text-slate-300 text-lg md:text-xl mb-8 max-w-2xl mx-auto leading-relaxed">
+                Seluruh soal remedial Bahasa Indonesia Semester Ganjil telah selesai ditampilkan. Silakan buka kunci jawaban untuk melakukan pembahasan bersama siswa.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button type="button" onclick="openAnswerKeyModal()" class="w-full sm:w-auto py-4 px-8 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xl flex items-center justify-center gap-3 shadow-xl transition cursor-pointer">
+                    <i class="fa-solid fa-key"></i> Tampilkan Kunci Jawaban
+                </button>
+                <button type="button" onclick="returnHome()" class="w-full sm:w-auto py-4 px-8 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-xl flex items-center justify-center gap-3 transition cursor-pointer">
+                    <i class="fa-solid fa-rotate-left"></i> Kembali ke Halaman Depan
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MODAL KUNCI JAWABAN ==================== -->
+    <div id="answer-key-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl fade-slide-in">
+            <!-- Header Modal -->
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div>
+                    <h3 class="text-2xl md:text-3xl font-extrabold text-white flex items-center gap-3">
+                        <i class="fa-solid fa-key text-amber-400"></i> Kunci Jawaban &amp; Pedoman Penilaian
+                    </h3>
+                    <p class="text-slate-400 text-sm md:text-base mt-1">Sumber: Soal Remedial Semester Ganjil Bahasa Indonesia Kelas VI</p>
+                </div>
+                <button type="button" onclick="closeAnswerKeyModal()" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center text-xl transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Isi Modal Kunci Jawaban -->
+            <div class="p-6 overflow-y-auto space-y-6">
+                <!-- Info Penilaian -->
+                <div class="bg-indigo-950/60 border border-indigo-500/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+                    <div class="text-indigo-200 text-sm md:text-base">
+                        <strong class="text-white">Saran Penilaian:</strong> Setiap soal bernilai <strong class="text-amber-300">5 poin</strong> (Total 20 soal × 5 = <strong class="text-emerald-400">100</strong>).
+                    </div>
+                    <span class="px-3 py-1 rounded-lg bg-indigo-600/40 text-indigo-200 text-xs md:text-sm font-semibold">
+                        Bab 1 (No. 1–10) &bull; Bab 2 (No. 11–20)
+                    </span>
+                </div>
+
+                <!-- Tabel Grid Kunci Jawaban -->
+                <div id="answer-key-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Dirender via JS -->
+                </div>
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="p-5 border-t border-slate-800 flex justify-end">
+                <button type="button" onclick="closeAnswerKeyModal()" class="px-7 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-lg transition cursor-pointer">
+                    Tutup Kunci Jawaban
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM KONFIRMASI KEMBALI (PENGGANTI ALERT/CONFIRM) ==================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 md:p-8 text-center shadow-2xl fade-slide-in">
+            <div class="w-16 h-16 rounded-full bg-amber-500/20 text-amber-400 text-3xl flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-2xl font-extrabold text-white mb-2">Kembali ke Halaman Depan?</h3>
+            <p class="text-slate-300 text-base mb-6">Sesi penayangan soal saat ini akan dihentikan dan timer akan direset.</p>
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="closeConfirmModal()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" onclick="returnHome()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold transition cursor-pointer">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DATABASE SOAL & KUNCI JAWABAN (100% DARI DOKUMEN YANG DIUNGGAH)
+        // =========================================================================
+        const ALL_QUESTIONS = [
+            // Bab 1 – Anak-Anak yang Mengubah Dunia (Nomor 1–10)
+            {
+                number: 1,
+                bab: "Bab 1 – Anak-Anak yang Mengubah Dunia",
+                question: "Teks yang menjelaskan bagaimana atau mengapa suatu fenomena alam maupun sosial dapat terjadi disebut teks ....",
+                options: { A: "narasi", B: "eksplanasi", C: "deskripsi", D: "puisi" },
+                answer: "B"
+            },
+            {
+                number: 2,
+                bab: "Bab 1 – Anak-Anak yang Mengubah Dunia",
+                question: "Bagian teks eksplanasi yang berisi pengenalan fenomena atau gambaran umum disebut ....",
+                options: { A: "deretan penjelas", B: "penutup", C: "pernyataan umum", D: "kesimpulan cerita" },
+                answer: "C"
+            },
+            {
+                number: 3,
+                bab: "Bab 1 – Anak-Anak yang Mengubah Dunia",
+                question: "Perhatikan urutan berikut!\n1) Asap kendaraan bertambah.\n2) Jumlah kendaraan meningkat.\n3) Udara menjadi tercemar.\n\nUrutan yang benar berdasarkan hubungan sebab dan akibat adalah ....",
+                options: { A: "1 – 2 – 3", B: "2 – 1 – 3", C: "3 – 2 – 1", D: "2 – 3 – 1" },
+                answer: "B"
+            },
+            {
+                number: 4,
+                bab: "Bab 1 – Anak-Anak yang Mengubah Dunia",
+                question: "Kalimat yang berisi inti atau pokok pikiran dalam sebuah paragraf disebut ....",
+                options: { A: "kalimat pendukung", B: "kalimat tanya", C: "kalimat perintah", D: "gagasan utama" },
+                answer: "D"
+            },
+            {
+                number: 5,
+                bab: "Bab 1 – Anak-Anak yang Mengubah Dunia",
+                question: "Jika sebuah paragraf menjelaskan tahapan terjadinya hujan, bagian tersebut termasuk struktur teks eksplanasi berupa ....",
+                options: { A: "pernyataan umum", B: "deretan penjelas", C: "penutup", D: "judul" },
+                answer: "B"
+            },
+            {
+                number: 6,
+                bab: "Bab 1 – Anak-Anak yang Mengubah Dunia",
+                question: "Informasi yang tidak dituliskan secara langsung dalam teks, tetapi dapat diketahui melalui petunjuk dan hubungan antarkalimat disebut ....",
+                options: { A: "informasi tersirat", B: "informasi utama", C: "informasi tambahan", D: "informasi tertulis" },
+                answer: "A"
+            },
+            {
+                number: 7,
+                bab: "Bab 1 – Anak-Anak yang Mengubah Dunia",
+                question: "Kata yang tepat untuk melengkapi kalimat berikut adalah ....\n“Banjir terjadi ... saluran air tersumbat oleh sampah.”",
+                options: { A: "tetapi", B: "meskipun", C: "karena", D: "kemudian" },
+                answer: "C"
+            },
+            {
+                number: 8,
+                bab: "Bab 1 – Anak-Anak yang Mengubah Dunia",
+                question: "Perhatikan kalimat berikut!\n“Menjaga kelestarian lingkungan merupakan tanggung jawab bersama.”\n\nKalimat tersebut dapat diubah menjadi kalimat lain tanpa mengubah maknanya, yaitu ....",
+                options: {
+                    A: "Lingkungan tidak perlu dijaga oleh masyarakat.",
+                    B: "Kelestarian lingkungan harus dijaga oleh semua orang.",
+                    C: "Menjaga lingkungan hanya tugas pemerintah.",
+                    D: "Lingkungan akan lestari dengan sendirinya."
+                },
+                answer: "B"
+            },
+            {
+                number: 9,
+                bab: "Bab 1 – Anak-Anak yang Mengubah Dunia",
+                question: "Embun terbentuk ketika uap air di udara mengalami pendinginan hingga berubah menjadi titik-titik air. Peristiwa tersebut merupakan contoh fenomena ....",
+                options: { A: "banjir", B: "tanah longsor", C: "gempa bumi", D: "pengembunan" },
+                answer: "D"
+            },
+            {
+                number: 10,
+                bab: "Bab 1 – Anak-Anak yang Mengubah Dunia",
+                question: "Sebuah paragraf menjelaskan tentang pengelolaan sampah plastik. Kalimat yang paling tepat dijadikan gagasan utama adalah ....",
+                options: {
+                    A: "Sampah plastik perlu dikelola agar tidak mencemari lingkungan.",
+                    B: "Plastik memiliki berbagai macam warna.",
+                    C: "Banyak orang membeli makanan setiap hari.",
+                    D: "Sampah plastik ditemukan di berbagai tempat."
+                },
+                answer: "A"
+            },
+
+            // Bab 2 – Nusantara Berjuta Cerita (Nomor 11–20)
+            {
+                number: 11,
+                bab: "Bab 2 – Nusantara Berjuta Cerita",
+                question: "Cerita rakyat yang tokohnya berupa hewan yang berperilaku seperti manusia disebut ....",
+                options: { A: "legenda", B: "mite", C: "fabel", D: "epos" },
+                answer: "C"
+            },
+            {
+                number: 12,
+                bab: "Bab 2 – Nusantara Berjuta Cerita",
+                question: "Cerita tentang asal-usul suatu tempat, seperti danau, gunung, atau teluk disebut ....",
+                options: { A: "fabel", B: "legenda", C: "cerita jenaka", D: "mite" },
+                answer: "B"
+            },
+            {
+                number: 13,
+                bab: "Bab 2 – Nusantara Berjuta Cerita",
+                question: "Cerita yang berisi kepercayaan tentang dewa, roh, atau kekuatan gaib disebut ....",
+                options: { A: "mite", B: "legenda", C: "epos", D: "fabel" },
+                answer: "A"
+            },
+            {
+                number: 14,
+                bab: "Bab 2 – Nusantara Berjuta Cerita",
+                question: "Sifat atau karakter yang dimiliki oleh seorang tokoh dalam cerita disebut ....",
+                options: { A: "latar", B: "alur", C: "tema", D: "watak" },
+                answer: "D"
+            },
+            {
+                number: 15,
+                bab: "Bab 2 – Nusantara Berjuta Cerita",
+                question: "Tokoh yang selalu menolong orang lain, berkata jujur, dan bertanggung jawab memiliki watak ....",
+                options: { A: "egois", B: "pemarah", C: "baik hati", D: "sombong" },
+                answer: "C"
+            },
+            {
+                number: 16,
+                bab: "Bab 2 – Nusantara Berjuta Cerita",
+                question: "Urutan peristiwa dalam sebuah cerita yang benar adalah ....",
+                options: {
+                    A: "hasil akhir – masalah – pengenalan – penyelesaian",
+                    B: "pengenalan – masalah – penyelesaian – hasil akhir",
+                    C: "masalah – hasil akhir – pengenalan – penyelesaian",
+                    D: "penyelesaian – pengenalan – masalah – hasil akhir"
+                },
+                answer: "B"
+            },
+            {
+                number: 17,
+                bab: "Bab 2 – Nusantara Berjuta Cerita",
+                question: "Ungkapan “buah hati” memiliki makna ....",
+                options: { A: "anak kesayangan", B: "buah yang disukai", C: "orang yang sedang sakit", D: "seseorang yang sedang bersedih" },
+                answer: "A"
+            },
+            {
+                number: 18,
+                bab: "Bab 2 – Nusantara Berjuta Cerita",
+                question: "Ungkapan “tangan kanan” dalam sebuah cerita memiliki arti ....",
+                options: { A: "tangan sebelah kanan", B: "orang yang suka bekerja", C: "orang yang sedang membantu", D: "orang kepercayaan" },
+                answer: "D"
+            },
+            {
+                number: 19,
+                bab: "Bab 2 – Nusantara Berjuta Cerita",
+                question: "Sebuah cerita menceritakan perjuangan seorang anak yang tetap berlatih meskipun berkali-kali gagal hingga akhirnya berhasil. Nilai kehidupan yang dapat teladani adalah ....",
+                options: {
+                    A: "mudah menyerah",
+                    B: "kerja keras dan pantang menyerah",
+                    C: "menghindari tanggung jawab",
+                    D: "tidak menerima nasihat"
+                },
+                answer: "B"
+            },
+            {
+                number: 20,
+                bab: "Bab 2 – Nusantara Berjuta Cerita",
+                question: "Judul cerita yang baik seharusnya ....",
+                options: {
+                    A: "panjang dan sulit dipahami",
+                    B: "tidak berhubungan dengan isi cerita",
+                    C: "singkat, jelas, dan sesuai dengan isi cerita",
+                    D: "hanya menggambarkan tokoh tambahan"
+                },
+                answer: "C"
+            }
+        ];
+
+        // =========================================================================
+        // 2. STATE APLIKASI & AUDIO ENGINE (TONE.JS)
+        // =========================================================================
+        let configuredDurationSeconds = 60; // Default 1 menit
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let remainingSeconds = 60;
+        let timerInterval = null;
+        let isPaused = false;
+        let synth = null;
+
+        // Inisialisasi Audio Tone.js saat interaksi user pertama kali
+        async function initAudio() {
+            if (!synth) {
+                await Tone.start();
+                synth = new Tone.Synth({
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.2 }
+                }).toDestination();
+            }
+        }
+
+        // Bunyi peringatan saat sisa waktu <= 10 detik
+        async function playWarningBeep(secondsLeft) {
+            try {
+                await initAudio();
+                if (secondsLeft === 10) {
+                    // Bunyi ganda jelas tepat di detik ke-10
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("A5", "16n", now);
+                    synth.triggerAttackRelease("E6", "8n", now + 0.18);
+                } else if (secondsLeft <= 3 && secondsLeft > 0) {
+                    // Detak cepat pada 3 detik terakhir
+                    synth.triggerAttackRelease("C6", "32n");
+                } else if (secondsLeft > 3 && secondsLeft < 10) {
+                    // Detak halus detik 9 sampai 4
+                    synth.triggerAttackRelease("G5", "32n");
+                }
+            } catch (e) {
+                console.warn("Audio belum diizinkan browser:", e);
+            }
+        }
+
+        // Bunyi saat berpindah soal otomatis
+        async function playTransitionChime() {
+            try {
+                await initAudio();
+                const now = Tone.now();
+                synth.triggerAttackRelease("C5", "16n", now);
+                synth.triggerAttackRelease("G5", "8n", now + 0.12);
+            } catch (e) {}
+        }
+
+        async function testAlertSound() {
+            await playWarningBeep(10);
+        }
+
+        // =========================================================================
+        // 3. PENGATURAN WAKTU DI HALAMAN DEPAN
+        // =========================================================================
+        function selectPresetTime(seconds, btnElement) {
+            configuredDurationSeconds = seconds;
+            
+            // Update tampilan tombol preset
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.className = "preset-btn py-3 px-2 rounded-xl font-bold text-sm md:text-base border border-slate-600 bg-slate-700/70 hover:bg-indigo-600 hover:border-indigo-400 transition cursor-pointer";
+            });
+            btnElement.className = "preset-btn py-3 px-2 rounded-xl font-bold text-sm md:text-base border-2 border-indigo-400 bg-indigo-600 text-white shadow-lg transition cursor-pointer";
+
+            // Sinkronkan ke input manual
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            document.getElementById('manual-minutes').value = mins;
+            document.getElementById('manual-seconds').value = secs;
+            document.getElementById('time-validation-msg').textContent = "";
+        }
+
+        function syncManualTime() {
+            let mins = parseInt(document.getElementById('manual-minutes').value) || 0;
+            let secs = parseInt(document.getElementById('manual-seconds').value) || 0;
+            const msgEl = document.getElementById('time-validation-msg');
+
+            // Batasi maksimal 3 menit (180 detik) sesuai permintaan
+            if (mins > 3) {
+                mins = 3;
+                document.getElementById('manual-minutes').value = 3;
+                msgEl.textContent = "Maksimal pengaturan waktu adalah 3 menit.";
+            } else if (mins === 3 && secs > 0) {
+                secs = 0;
+                document.getElementById('manual-seconds').value = 0;
+                msgEl.textContent = "Maksimal pengaturan waktu adalah 3 menit (03:00).";
+            } else if (mins < 0) {
+                mins = 0;
+                document.getElementById('manual-minutes').value = 0;
+            } else {
+                msgEl.textContent = "";
+            }
+
+            if (secs > 59) {
+                secs = 59;
+                document.getElementById('manual-seconds').value = 59;
+            } else if (secs < 0) {
+                secs = 0;
+                document.getElementById('manual-seconds').value = 0;
+            }
+
+            let total = (mins * 60) + secs;
+            if (total < 5) {
+                total = 5; // Minimal 5 detik agar soal sempat terbaca
+                msgEl.textContent = "Minimal waktu per soal 5 detik.";
+            }
+
+            configuredDurationSeconds = total;
+
+            // Reset highlight tombol preset jika tidak cocok
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.className = "preset-btn py-3 px-2 rounded-xl font-bold text-sm md:text-base border border-slate-600 bg-slate-700/70 hover:bg-indigo-600 hover:border-indigo-400 transition cursor-pointer";
+            });
+        }
+
+        // =========================================================================
+        // 4. LOGIKA KUIS & NAVIGASI HALAMAN SOAL
+        // =========================================================================
+        async function startQuiz() {
+            await initAudio();
+            syncManualTime(); // Pastikan durasi terbaru diambil
+
+            const count = parseInt(document.getElementById('question-count-select').value) || 20;
+            activeQuestions = ALL_QUESTIONS.slice(0, count);
+            currentIndex = 0;
+            isPaused = false;
+
+            // Pindah layar
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('finish-screen').classList.add('hidden');
+            const quizScreen = document.getElementById('quiz-screen');
+            quizScreen.classList.remove('hidden');
+            quizScreen.classList.add('flex');
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            clearInterval(timerInterval);
+            isPaused = false;
+            updatePauseUI();
+
+            const q = activeQuestions[currentIndex];
+            const total = activeQuestions.length;
+
+            // Update Header & Progress
+            document.getElementById('question-badge').textContent = `SOAL ${currentIndex + 1} / ${total}`;
+            document.getElementById('bab-badge').textContent = q.bab;
+            const progressPercent = ((currentIndex + 1) / total) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercent}%`;
+
+            // Animasi ulang kartu soal
+            const qContainer = document.getElementById('question-container');
+            qContainer.classList.remove('fade-slide-in');
+            void qContainer.offsetWidth; // trigger reflow
+            qContainer.classList.add('fade-slide-in');
+
+            // Render Nomor & Teks Soal
+            document.getElementById('q-number-circle').textContent = q.number;
+            document.getElementById('q-text').textContent = q.question;
+
+            // Render Pilihan A, B, C, D dengan gaya besar ramah PID
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+
+            ['A', 'B', 'C', 'D'].forEach(letter => {
+                const optionCard = document.createElement('div');
+                optionCard.className = "group flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-slate-100 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-500 transition-all cursor-pointer shadow-sm";
+                optionCard.onclick = () => highlightOption(optionCard);
+
+                optionCard.innerHTML = `
+                    <span class="flex-shrink-0 w-11 h-11 md:w-12 md:h-12 rounded-xl bg-white group-hover:bg-indigo-600 text-indigo-700 group-hover:text-white border border-slate-300 group-hover:border-indigo-600 font-extrabold text-xl md:text-2xl flex items-center justify-center transition-colors shadow-xs">
+                        ${letter}
+                    </span>
+                    <span class="text-xl sm:text-2xl font-semibold text-slate-800 leading-snug">
+                        ${q.options[letter]}
+                    </span>
+                `;
+                optionsGrid.appendChild(optionCard);
+            });
+
+            // Atur status tombol Sebelumnya & Selanjutnya
+            document.getElementById('btn-prev').disabled = (currentIndex === 0);
+            document.getElementById('next-text').textContent = (currentIndex === total - 1) ? "Selesai" : "Selanjutnya";
+
+            // Mulai Timer untuk soal ini
+            remainingSeconds = configuredDurationSeconds;
+            updateTimerDisplay();
+            startTimerLoop();
+        }
+
+        // Fitur opsional: Jika guru/siswa menyentuh salah satu opsi di layar PID untuk diskusi
+        function highlightOption(selectedEl) {
+            const siblings = document.getElementById('options-grid').children;
+            for (let el of siblings) {
+                el.classList.remove('ring-4', 'ring-indigo-400', 'bg-indigo-100', 'border-indigo-600');
+            }
+            selectedEl.classList.add('ring-4', 'ring-indigo-400', 'bg-indigo-100', 'border-indigo-600');
+        }
+
+        function startTimerLoop() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (isPaused) return;
+
+                remainingSeconds--;
+                updateTimerDisplay();
+
+                // Bunyi peringatan ketika sisa waktu <= 10 detik
+                if (remainingSeconds <= 10 && remainingSeconds > 0) {
+                    playWarningBeep(remainingSeconds);
+                }
+
+                // Berpindah otomatis ketika waktu habis (0 detik)
+                if (remainingSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    playTransitionChime();
+                    nextQuestion(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(Math.max(0, remainingSeconds) / 60);
+            const secs = Math.max(0, remainingSeconds) % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            
+            const timerDisplay = document.getElementById('timer-display');
+            const timerBox = document.getElementById('timer-box');
+            const urgentLabel = document.getElementById('urgent-label');
+
+            timerDisplay.textContent = formatted;
+
+            // Efek visual merah & berdenyut saat sisa waktu <= 10 detik
+            if (remainingSeconds <= 10 && remainingSeconds > 0) {
+                timerBox.classList.add('timer-urgent');
+                urgentLabel.classList.remove('hidden');
+                urgentLabel.classList.add('flex');
+            } else {
+                timerBox.classList.remove('timer-urgent');
+                urgentLabel.classList.add('hidden');
+                urgentLabel.classList.remove('flex');
+            }
+        }
+
+        // =========================================================================
+        // 5. KONTROL TOMBOL BAWAH (SEBELUMNYA, JEDA, SELANJUTNYA)
+        // =========================================================================
+        function togglePause() {
+            isPaused = !isPaused;
+            updatePauseUI();
+        }
+
+        function updatePauseUI() {
+            const overlay = document.getElementById('pause-overlay');
+            const pauseIcon = document.getElementById('pause-icon');
+            const pauseText = document.getElementById('pause-text');
+            const btnPause = document.getElementById('btn-pause');
+
+            if (isPaused) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+                pauseIcon.className = "fa-solid fa-play";
+                pauseText.textContent = "Lanjutkan";
+                btnPause.classList.remove('bg-amber-500', 'hover:bg-amber-400');
+                btnPause.classList.add('bg-emerald-500', 'hover:bg-emerald-400');
+            } else {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                pauseIcon.className = "fa-solid fa-pause";
+                pauseText.textContent = "Jeda";
+                btnPause.classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
+                btnPause.classList.add('bg-amber-500', 'hover:bg-amber-400');
+            }
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion(isAuto = false) {
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                // Semua soal selesai
+                clearInterval(timerInterval);
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('flex');
+                document.getElementById('finish-screen').classList.remove('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 6. MODAL KUNCI JAWABAN & NAVIGASI BERANDA
+        // =========================================================================
+        function openAnswerKeyModal() {
+            const grid = document.getElementById('answer-key-grid');
+            grid.innerHTML = '';
+
+            ALL_QUESTIONS.forEach(q => {
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-800/90 border border-slate-700";
+                item.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="flex-shrink-0 w-9 h-9 rounded-lg bg-indigo-600/30 border border-indigo-400/40 text-indigo-300 font-bold flex items-center justify-center">
+                            ${q.number}
+                        </span>
+                        <span class="text-slate-200 text-sm md:text-base truncate" title="${q.options[q.answer]}">
+                            ${q.options[q.answer]}
+                        </span>
+                    </div>
+                    <span class="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-lg flex items-center justify-center shadow">
+                        ${q.answer}
+                    </span>
+                `;
+                grid.appendChild(item);
+            });
+
+            document.getElementById('answer-key-modal').classList.remove('hidden');
+        }
+
+        function closeAnswerKeyModal() {
+            document.getElementById('answer-key-modal').classList.add('hidden');
+        }
+
+        function confirmReturnHome() {
+            isPaused = true;
+            updatePauseUI();
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function returnHome() {
+            clearInterval(timerInterval);
+            closeConfirmModal();
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('flex');
+            document.getElementById('finish-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
